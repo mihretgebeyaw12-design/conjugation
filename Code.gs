@@ -10,6 +10,9 @@ function getSheet_(name, headers) {
     sh.appendRow(headers);
     sh.setFrozenRows(1);
   }
+  // add columns introduced by newer app versions
+  const have = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  headers.filter(h => have.indexOf(h) < 0).forEach(h => sh.getRange(1, sh.getLastColumn() + 1).setValue(h));
   return sh;
 }
 
@@ -24,7 +27,7 @@ function doGet(e) {
   }
   const workspace = String(p.workspace || 'welkait_transport_zone');
 
-  const rSh = getSheet_(RECORDS_SHEET, ['id', 'workspace', 'driverName', 'driverPhone', 'inspectionDate', 'plateNumber', 'seizedItem', 'sig1', 'sig2', 'sig3', 'sig4', 'returnedDate', 'remarks', 'createdBy', 'updatedAt']);
+  const rSh = getSheet_(RECORDS_SHEET, ['id', 'workspace', 'driverName', 'driverPhone', 'inspectionDate', 'plateNumber', 'seizedItem', 'sig1', 'sig2', 'sig3', 'sig4', 'returnedDate', 'remarks', 'createdBy', 'updatedAt', 'licenseNumber']);
   const rVals = rSh.getDataRange().getValues();
   const rHeaders = rVals[0] || [];
   const records = [];
@@ -78,7 +81,7 @@ function doPost(e) {
       return jsonResponse_({ ok: true, created: req.id });
     }
 
-    const rSh = getSheet_(RECORDS_SHEET, ['id', 'workspace', 'driverName', 'driverPhone', 'inspectionDate', 'plateNumber', 'seizedItem', 'sig1', 'sig2', 'sig3', 'sig4', 'returnedDate', 'remarks', 'createdBy', 'updatedAt']);
+    const rSh = getSheet_(RECORDS_SHEET, ['id', 'workspace', 'driverName', 'driverPhone', 'inspectionDate', 'plateNumber', 'seizedItem', 'sig1', 'sig2', 'sig3', 'sig4', 'returnedDate', 'remarks', 'createdBy', 'updatedAt', 'licenseNumber']);
     const headers = rSh.getRange(1, 1, 1, rSh.getLastColumn()).getValues()[0];
     const vals = rSh.getDataRange().getValues();
 

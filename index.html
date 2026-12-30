@@ -37,6 +37,9 @@
       th, td { border: 1px solid #000 !important; padding: 4px 5px !important; font-size: 9pt !important; color: #000 !important; }
       .sig-img { max-height: 36px !important; }
     }
+    .sig-canvas { background: #fff !important; }
+    #receipt { display: none; }
+    @media print { body.receipt-mode > * { display: none !important; } body.receipt-mode > #receipt { display: block !important; } }
     .tab { padding: .4rem .8rem; border-radius: .5rem; font-size: .75rem; font-weight: 800; border: 1px solid #cbd5e1; }
     .tab.on { background: #1e3a8a; color: #fff; }
     .mi { width: 100%; text-align: left; padding: .5rem 1rem; font-weight: 700; }
@@ -93,7 +96,7 @@
       </div>
     </header>
 
-    <nav class="bg-white border-b border-slate-300 shadow-sm sticky top-0 z-30 no-print"><div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap gap-1.5"><button data-tab="dashboard" onclick="showView('dashboard')" class="tab">📊 ዳሽቦርድ</button><button data-tab="form" onclick="showView('form')" class="tab">📝 አዲስ ምዝገባ</button><button data-tab="register" onclick="showView('register')" class="tab">📑 መዝገብ (<span id="navTotalBadge">0</span>)</button><button data-tab="reports" onclick="showView('reports')" class="tab">📈 ሪፖርት</button><button onclick="openApprovalsModal()" class="tab">🛡️ ጥያቄዎች (<span id="pendingApprovalsBadge">0</span>)</button><button onclick="syncNow(true)" class="tab">🔄 አመሳስል (<span id="pendingSyncCount">0</span>)</button></div><div class="relative"><button onclick="toggleDropdown('sysMenu')" class="tab">☰ ምናሌ</button><div id="sysMenu" class="hidden absolute right-0 mt-1 w-64 max-h-[75vh] overflow-y-auto bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 text-xs"><p class="mh">ሪፖርት ማውጫ</p><button onclick="exportPDF(); closeDropdowns()" class="mi">📄 ፒዲኤፍ / አትም</button><button onclick="exportWord(); closeDropdowns()" class="mi">📝 ወርድ</button><button onclick="exportExcelTable(); closeDropdowns()" class="mi">📊 ኤክሴል</button><button onclick="shareSummary(); closeDropdowns()" class="mi">📤 ሼር</button><p class="mh" data-admin>አስተዳደር</p><button data-admin onclick="openUsersModal(); closeDropdowns()" class="mi">👥 ተጠቃሚዎች</button><button data-admin onclick="openCloudConfigModal(); closeDropdowns()" class="mi">☁️ Google Sheet ማገናኛ</button><button data-admin onclick="exportJSON(); closeDropdowns()" class="mi">💾 ባክአፕ አውርድ</button><label data-admin class="mi block cursor-pointer">📥 ባክአፕ ጫን <input type="file" accept=".json" onchange="importJSON(event); closeDropdowns()" class="hidden"></label><p class="mh">ሲስተም</p><button onclick="openChangePinModal(); closeDropdowns()" class="mi">🔑 ፒን ቀይር</button><button onclick="toggleDarkMode(); closeDropdowns()" class="mi">🌓 ጨለማ / ብርሃን</button><button onclick="showView('help'); closeDropdowns()" class="mi">❓ እገዛ</button><button onclick="lockSystem(); closeDropdowns()" class="mi">🔒 ስክሪን ቆልፍ</button><button onclick="logoutToGate(); closeDropdowns()" class="mi">🚪 ውጣ</button></div></div></div></nav>
+    <nav class="bg-white border-b border-slate-300 shadow-sm sticky top-0 z-30 no-print"><div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap gap-1.5"><button data-tab="dashboard" onclick="showView('dashboard')" class="tab">📊 ዳሽቦርድ</button><button data-tab="form" onclick="showView('form')" class="tab">📝 አዲስ ምዝገባ</button><button data-tab="register" onclick="showView('register')" class="tab">📑 መዝገብ (<span id="navTotalBadge">0</span>)</button><button data-tab="reports" onclick="showView('reports')" class="tab">📈 ሪፖርት</button><button onclick="openApprovalsModal()" class="tab">🛡️ ጥያቄዎች (<span id="pendingApprovalsBadge">0</span>)</button><button onclick="syncNow(true)" class="tab">🔄 አመሳስል (<span id="pendingSyncCount">0</span>)</button></div><div class="relative"><button onclick="toggleDropdown('sysMenu')" class="tab">☰ ምናሌ</button><div id="sysMenu" class="hidden absolute right-0 mt-1 w-64 max-h-[75vh] overflow-y-auto bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 text-xs"><p class="mh">ዋና ሥራ</p><button onclick="showView('form'); closeDropdowns()" class="mi">📝 አዲስ ምዝገባ</button><button onclick="showView('register'); closeDropdowns()" class="mi">🔎 መዝገብ ፈልግ</button><button onclick="showView('reports'); closeDropdowns()" class="mi">📈 ሪፖርት</button><button onclick="openApprovalsModal(); closeDropdowns()" class="mi">🛡️ የፈቃድ ጥያቄዎች</button><button onclick="syncNow(true); closeDropdowns()" class="mi">🔄 አመሳስል</button><p class="mh">ሪፖርት ማውጫ</p><button onclick="exportPDF(); closeDropdowns()" class="mi">📄 ፒዲኤፍ / አትም</button><button onclick="exportWord(); closeDropdowns()" class="mi">📝 ወርድ</button><button onclick="exportExcelTable(); closeDropdowns()" class="mi">📊 ኤክሴል</button><button onclick="shareSummary(); closeDropdowns()" class="mi">📤 ሼር</button><p class="mh" data-admin>አስተዳደር</p><button data-admin onclick="openUsersModal(); closeDropdowns()" class="mi">👥 ተጠቃሚዎች</button><button data-admin onclick="openCloudConfigModal(); closeDropdowns()" class="mi">☁️ Google Sheet ማገናኛ</button><button data-admin onclick="exportJSON(); closeDropdowns()" class="mi">💾 ባክአፕ አውርድ</button><label data-admin class="mi block cursor-pointer">📥 ባክአፕ ጫን <input type="file" accept=".json" onchange="importJSON(event); closeDropdowns()" class="hidden"></label><p class="mh">ሲስተም</p><button onclick="setFont('font-sm'); closeDropdowns()" class="mi">🔡 ትንሽ ፊደል</button><button onclick="setFont('font-md'); closeDropdowns()" class="mi">🔠 መካከለኛ ፊደል</button><button onclick="setFont('font-lg'); closeDropdowns()" class="mi">🅰️ ትልቅ ፊደል</button><button onclick="installPWA(); closeDropdowns()" class="mi">📲 አፑን ጫን</button><button onclick="updateApp(); closeDropdowns()" class="mi">♻️ አፑን አድስ</button><button onclick="openChangePinModal(); closeDropdowns()" class="mi">🔑 ፒን ቀይር</button><button onclick="toggleDarkMode(); closeDropdowns()" class="mi">🌓 ጨለማ / ብርሃን</button><button onclick="showView('help'); closeDropdowns()" class="mi">❓ እገዛ</button><button onclick="lockSystem(); closeDropdowns()" class="mi">🔒 ስክሪን ቆልፍ</button><button onclick="logoutToGate(); closeDropdowns()" class="mi">🚪 ውጣ</button></div></div></div></nav>
 
     <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1 space-y-6 print-container">
       <section id="view-dashboard" class="space-y-6 no-print">
@@ -122,14 +125,10 @@
             <div><label class="block text-xs font-bold mb-1">ሰሌዳ ቁጥር *</label><input type="text" id="plateNumber" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
             <div>
               <label class="block text-xs font-bold mb-1">የተያዘበት ንብረት *</label>
-              <select id="seizedItem" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
-                <option value="">-- ይምረጡ --</option>
-                <option value="መንጃ ፈቃድ">መንጃ ፈቃድ</option>
-                <option value="ሰሌዳ">ሰሌዳ</option>
-                <option value="የክስ ፓድ">የክስ ፓድ</option>
-              </select>
+              <select id="seizedItem" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold"><option value="">ይምረጡ</option><option value="መንጃ ፈቃድ">መንጃ ፈቃድ</option><option value="ሰሌዳ">ሰሌዳ</option><option value="የክስ ፓድ">የክስ ፓድ</option></select>
             </div>
-            <div><label class="block text-xs font-bold mb-1">ምርመራ *</label><input type="text" id="remarks" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">የመንጃ ፈቃድ ቁጥር *</label><input type="text" id="licenseNumber" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" /></div>
+<div><label class="block text-xs font-bold mb-1">ምርመራ *</label><input type="text" id="remarks" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-200">
@@ -206,15 +205,12 @@
           <div><label class="block font-bold mb-1">ሰሌዳ</label><input type="text" id="editPlateNumber" required class="w-full px-3 py-2 rounded-lg border" /></div>
           <div>
             <label class="block font-bold mb-1">ንብረት</label>
-            <select id="editSeizedItem" class="w-full px-3 py-2 rounded-lg border font-bold">
-              <option value="መንጃ ፈቃድ">መንጃ ፈቃድ</option>
-              <option value="ሰሌዳ">ሰሌዳ</option>
-              <option value="የክስ ፓድ">የክስ ፓድ</option>
-            </select>
+            <select id="editSeizedItem" class="w-full px-3 py-2 rounded-lg border font-bold"><option value="መንጃ ፈቃድ">መንጃ ፈቃድ</option><option value="ሰሌዳ">ሰሌዳ</option><option value="የክስ ፓድ">የክስ ፓድ</option></select>
           </div>
           <div><label class="block font-bold mb-1">የተመለሰበት ቀን</label><input type="text" id="editReturnedDate" class="w-full px-3 py-2 rounded-lg border" /></div>
         </div>
-        <div><label class="block font-bold mb-1">ምርመራ</label><input type="text" id="editRemarks" required class="w-full px-3 py-2 rounded-lg border" /></div>
+        <div><label class="block font-bold mb-1">የመንጃ ፈቃድ ቁጥር</label><input type="text" id="editLicenseNumber" class="w-full px-3 py-2 rounded-lg border" /></div>
+<div><label class="block font-bold mb-1">ምርመራ</label><input type="text" id="editRemarks" required class="w-full px-3 py-2 rounded-lg border" /></div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="document.getElementById('editRecordModal').classList.add('hidden')" class="px-4 py-2 rounded-lg border font-bold">ተመለስ</button>
           <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 text-white font-extrabold">💾 ለውጥ አስቀምጥ</button>
@@ -289,6 +285,7 @@
     </div>
   </div>
 
+  <div id="receipt"></div>
   <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl text-xs font-bold z-50"></div>
 
   <script>
@@ -431,7 +428,8 @@
       document.getElementById('editDriverPhone').value = rec.driverPhone || '';
       document.getElementById('editInspectionDate').value = rec.inspectionDate;
       document.getElementById('editPlateNumber').value = rec.plateNumber;
-      document.getElementById('editSeizedItem').value = rec.seizedItem;
+      const sel = document.getElementById('editSeizedItem'); if (![...sel.options].some(o => o.value === rec.seizedItem)) sel.add(new Option(rec.seizedItem, rec.seizedItem)); sel.value = rec.seizedItem;
+      document.getElementById('editLicenseNumber').value = rec.licenseNumber || '';
       document.getElementById('editReturnedDate').value = rec.returnedDate || '';
       document.getElementById('editRemarks').value = rec.remarks;
       document.getElementById('editRecordModal').classList.remove('hidden');
@@ -450,6 +448,7 @@
       rec.seizedItem = document.getElementById('editSeizedItem').value;
       rec.returnedDate = document.getElementById('editReturnedDate').value.trim();
       rec.remarks = document.getElementById('editRemarks').value.trim();
+      rec.licenseNumber = document.getElementById('editLicenseNumber').value.trim();
       rec.updatedAt = Date.now();
       rec.synced = false;
       if (!isAdmin()) {
@@ -475,10 +474,20 @@
     }
 
     function exportPDF() { showView('register'); rowLimit = Infinity; renderTable(); document.querySelectorAll('#recordsTableBody img').forEach(i => i.loading = 'eager'); setTimeout(() => window.print(), 300); }
+    function printReceipt(id) {
+      const r = records.find(x => String(x.id) === String(id)); if (!r) return;
+      const row = (k, v) => `<tr><th align="left">${k}</th><td>${escapeHtml(v || '—')}</td></tr>`;
+      const sigs = ['1. ሹፌር (ሲያስረክብ)', '2. ባለሙያ (ሲረከብ)', '3. ሹፌር (ሲረከብ)', '4. ባለሙያ (ሲመልስ)'].map((t, i) => `<div><b>${t}</b><br>${safeSigSrc(r['sig' + (i + 1)]) ? `<img src="${safeSigSrc(r['sig' + (i + 1)])}" width="220">` : '<br>________'}</div>`).join('');
+      document.getElementById('receipt').innerHTML = `<h2>የትራንስፖርት ኢንስፔክሽን የንብረት ርክክብ ደረሰኝ</h2><table border="1" cellpadding="6">${row('ሹፌር', r.driverName)}${row('ስልክ', r.driverPhone)}${row('ሰሌዳ ቁጥር', r.plateNumber)}${row('የተያዘ ንብረት', r.seizedItem)}${row('የመንጃ ፈቃድ ቁጥር', r.licenseNumber)}${row('የተመረመረበት ቀን', r.inspectionDate)}${row('የተመለሰበት ቀን', r.returnedDate)}${row('ምርመራ', r.remarks)}</table><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">${sigs}</div>`;
+      document.body.classList.add('receipt-mode'); window.print();
+    }
+    window.addEventListener('afterprint', () => document.body.classList.remove('receipt-mode'));
+    function setFont(size) { document.body.classList.remove('font-sm', 'font-md', 'font-lg'); document.body.classList.add(size); localStorage.setItem('wk_font', size); }
+    async function updateApp() { if (!navigator.onLine) return showToast('⚠️ ኢንተርኔት ያስፈልጋል።'); const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); for (const k of await caches.keys()) await caches.delete(k); location.reload(); }
     function exportWord() {
       if (!records.length) return showToast('⚠️ የሚወርድ መረጃ የለም።');
-      const rowsHtml = records.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.driverName)}</td><td>${escapeHtml(r.inspectionDate)}</td><td>${escapeHtml(r.plateNumber)}</td><td>${escapeHtml(r.seizedItem)}</td><td>${escapeHtml(r.returnedDate || 'አልተመለሰም')}</td><td>${escapeHtml(r.remarks)}</td></tr>`).join('');
-      const docHtml = `<html><head><meta charset="utf-8"></head><body><h2>የወልቃይት ጠግዴ ሰቲት ሁመራ ዞን መንገድ ትራንስፖርትና ሎጅስቲክስ መምሪያ</h2><table border="1" cellspacing="0" cellpadding="5"><tr><th>ተ.ቁ</th><th>ሹፌር</th><th>ቀን</th><th>ሰሌዳ</th><th>ንብረት</th><th>የተመለሰበት</th><th>ምርመራ</th></tr>${rowsHtml}</table></body></html>`;
+      const rowsHtml = records.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.driverName)}</td><td>${escapeHtml(r.inspectionDate)}</td><td>${escapeHtml(r.plateNumber)}</td><td>${escapeHtml(r.seizedItem)}</td><td>${escapeHtml(r.returnedDate || 'አልተመለሰም')}</td><td>${escapeHtml(r.remarks)}</td><td>${escapeHtml(r.licenseNumber)}</td></tr>`).join('');
+      const docHtml = `<html><head><meta charset="utf-8"></head><body><h2>የወልቃይት ጠግዴ ሰቲት ሁመራ ዞን መንገድ ትራንስፖርትና ሎጅስቲክስ መምሪያ</h2><table border="1" cellspacing="0" cellpadding="5"><tr><th>ተ.ቁ</th><th>ሹፌር</th><th>ቀን</th><th>ሰሌዳ</th><th>ንብረት</th><th>የተመለሰበት</th><th>ምርመራ</th><th>የመንጃ ፈቃድ ቁጥር</th></tr>${rowsHtml}</table></body></html>`;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff', docHtml], { type: 'application/msword' }));
       a.download = `Welkait_Transport_${new Date().toISOString().slice(0, 10)}.doc`;
@@ -490,8 +499,8 @@
       if (typeof XLSX === 'undefined' && navigator.onLine) await new Promise(done => { const t = document.createElement('script'); t.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; t.onload = t.onerror = done; document.head.appendChild(t); });
       if (!records.length) return showToast('⚠️ የሚወርድ መረጃ የለም።');
       const rows = [
-        ['ተ.ቁ', 'ሹፌር', 'ስልክ', 'ቀን', 'ሰሌዳ', 'ንብረት', '1. ሹፌር', '2. ባለሙያ', '3. ሹፌር', '4. ባለሙያ', 'የተመለሰበት', 'ምርመራ'],
-        ...records.map((r, i) => [i + 1, r.driverName, r.driverPhone || '', r.inspectionDate, r.plateNumber, r.seizedItem, safeSigSrc(r.sig1) ? '✓' : '-', safeSigSrc(r.sig2) ? '✓' : '-', safeSigSrc(r.sig3) ? '✓' : '-', safeSigSrc(r.sig4) ? '✓' : '-', r.returnedDate || 'አልተመለሰም', r.remarks])
+        ['ተ.ቁ', 'ሹፌር', 'ስልክ', 'ቀን', 'ሰሌዳ', 'ንብረት', '1. ሹፌር', '2. ባለሙያ', '3. ሹፌር', '4. ባለሙያ', 'የተመለሰበት', 'ምርመራ', 'የመንጃ ፈቃድ ቁጥር'],
+        ...records.map((r, i) => [i + 1, r.driverName, r.driverPhone || '', r.inspectionDate, r.plateNumber, r.seizedItem, safeSigSrc(r.sig1) ? '✓' : '-', safeSigSrc(r.sig2) ? '✓' : '-', safeSigSrc(r.sig3) ? '✓' : '-', safeSigSrc(r.sig4) ? '✓' : '-', r.returnedDate || 'አልተመለሰም', r.remarks, r.licenseNumber || ''])
       ];
       if (typeof XLSX !== 'undefined') {
         const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -577,7 +586,7 @@
       canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
       state.resize = resize;
       state.clear = () => { const r = canvas.getBoundingClientRect(); ctx.clearRect(0, 0, r.width || canvas.width, r.height || canvas.height); state.hasSigned = false; };
-      state.toDataURL = () => { if (!state.hasSigned) return ''; const c = document.createElement('canvas'); c.width = Math.min(360, canvas.width); c.height = Math.round(canvas.height * c.width / canvas.width); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/png'); };
+      state.toDataURL = () => { if (!state.hasSigned) return ''; const c = document.createElement('canvas'); c.width = Math.min(360, canvas.width); c.height = Math.round(canvas.height * c.width / canvas.width); const g = c.getContext('2d'); g.drawImage(canvas, 0, 0, c.width, c.height); g.font = '11px sans-serif'; g.fillStyle = '#334155'; g.fillText(new Date().toLocaleString('en-GB'), 4, c.height - 4); return c.toDataURL('image/png'); };
       pads[key] = state; resize(false);
     }
     function clearPad(k) { pads[k]?.clear(); }
@@ -593,6 +602,7 @@
         inspectionDate: document.getElementById('inspectionDate').value.trim(),
         plateNumber: document.getElementById('plateNumber').value.trim(),
         seizedItem: document.getElementById('seizedItem').value,
+        licenseNumber: document.getElementById('licenseNumber').value.trim(),
         sig1: pads.sig1.toDataURL(), sig2: pads.sig2.toDataURL(), sig3: '', sig4: '',
         returnedDate: '', remarks: document.getElementById('remarks').value.trim(),
         createdBy: activeUser.name, updatedAt: Date.now(), synced: false
@@ -638,7 +648,7 @@
     function renderTable() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const st = document.getElementById('statusFilter').value;
-      const found = records.filter(r => (!st || isReturned(r) === (st === 'returned'))).filter(r => !q || `${r.driverName} ${r.plateNumber} ${r.remarks} ${r.seizedItem}`.toLowerCase().includes(q));
+      const found = records.filter(r => (!st || isReturned(r) === (st === 'returned'))).filter(r => !q || `${r.driverName} ${r.plateNumber} ${r.remarks} ${r.seizedItem} ${r.licenseNumber || ''}`.toLowerCase().includes(q));
       const rows = found.slice(0, rowLimit);
       document.getElementById('moreBtn').classList.toggle('hidden', found.length <= rowLimit);
       const tbody = document.getElementById('recordsTableBody');
@@ -658,7 +668,7 @@
           <td class="border px-1 py-1 text-center">${s3 ? `<img loading="lazy" decoding="async" src="${s3}" class="sig-img max-h-10 mx-auto" />` : `<button onclick="openReturnModal('${r.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">ፈርም</button>`}</td>
           <td class="border px-1 py-1 text-center">${s4 ? `<img loading="lazy" decoding="async" src="${s4}" class="sig-img max-h-10 mx-auto" />` : `<button onclick="openReturnModal('${r.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">ፈርም</button>`}</td>
           <td class="border px-2 py-2">${escapeHtml(r.returnedDate || 'አልተመለሰም')}</td>
-          <td class="border px-2 py-2">${escapeHtml(r.remarks)}</td>
+          <td class="border px-2 py-2">${escapeHtml(r.remarks)}${r.licenseNumber ? `<br><b>መ/ፈ፡ ${escapeHtml(r.licenseNumber)}</b>` : ''}</td>
           <td class="border px-2 py-2 text-center no-print space-y-1">
             ${canEdit
               ? `<button onclick="openEditModal('${r.id}')" class="w-full px-2 py-1 rounded bg-blue-900 text-white font-bold text-[10px]">✏️ አስተካክል</button>`
@@ -666,6 +676,7 @@
                 ? `<span class="block text-[10px] font-bold text-amber-700">⏳ ፈቃድ በመጠባበቅ</span>`
                 : `<button onclick="requestEditPermission('${r.id}')" class="w-full px-2 py-1 rounded bg-amber-100 text-amber-950 font-bold text-[10px]">🛡️ ፈቃድ ጠይቅ</button>`
             }
+            <button onclick="printReceipt('${r.id}')" class="w-full px-2 py-1 rounded bg-slate-100 font-bold text-[10px]">🧾 ደረሰኝ</button>
             ${isAdmin() ? `<button onclick="deleteRecord('${r.id}')" class="w-full px-2 py-1 rounded bg-red-50 text-red-600 font-bold text-[10px]">🗑️ ሰርዝ</button>` : ''}
           </td>
         </tr>`;
@@ -749,7 +760,8 @@
     let idleTimer;
     ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (activeUser) lockSystem(); }, 300000); }));
     window.addEventListener('DOMContentLoaded', () => {
-      netStatus(); migratePins(); if (localStorage.getItem('wk_dark')) document.body.classList.add('dark-mode');
+      netStatus(); migratePins(); if (localStorage.getItem('wk_font')) setFont(localStorage.getItem('wk_font'));
+      if (localStorage.getItem('wk_dark')) document.body.classList.add('dark-mode');
       populateGateUsers();
       ['sig1', 'sig2', 'sig3', 'sig4'].forEach(k => initSignaturePad(k, k + 'Canvas'));
       updateStats();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'welkait-transport-pwa-v6';
+const CACHE_NAME = 'welkait-transport-pwa-v7';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
