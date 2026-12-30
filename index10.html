@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#172554" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ትራንስፖርት ኢንስፔክሽን" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23172554'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23fbbf24'/%3E%3Ctext x='32' y='39' font-size='18' font-weight='bold' text-anchor='middle' fill='%23172554' font-family='sans-serif'%3Eት/ሎ%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>የወልቃይት ጠግዴ ሰቲት ሁመራ ዞን መንገድ ትራንስፖርትና ሎጅስቲክስ መምሪያ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    .hidden { display: none !important; }
+    body {
+      font-family: 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s, color 0.2s;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .sig-canvas { touch-action: none; cursor: crosshair; display: block; width: 100%; height: 125px; }
+    body.font-sm { font-size: 13px; }
+    body.font-md { font-size: 15px; }
+    body.font-lg { font-size: 17px; }
+    body.dark-mode { background-color: #0f172a; color: #f1f5f9; }
+    body.dark-mode .bg-white { background-color: #1e293b !important; color: #f1f5f9; border-color: #334155 !important; }
+    body.dark-mode .bg-slate-50, body.dark-mode .bg-slate-100 { background-color: #0f172a !important; color: #e2e8f0; border-color: #334155 !important; }
+    body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; font-size: 11pt !important; }
+      .print-container { box-shadow: none !important; border: none !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #000 !important; padding: 4px 5px !important; font-size: 9pt !important; color: #000 !important; }
+      .sig-img { max-height: 36px !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-md min-h-screen flex flex-col">
+
+  <!-- 1. LOGIN GATE -->
+  <div id="authGateScreen" class="fixed inset-0 bg-gradient-to-br from-blue-950 via-slate-900 to-blue-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-slate-800 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border-2 border-amber-400">
+      <div class="bg-blue-950 text-white p-6 text-center border-b-4 border-amber-400">
+        <div class="w-16 h-16 rounded-full bg-amber-400 text-blue-950 flex items-center justify-center font-extrabold text-2xl mx-auto shadow-lg border-2 border-white mb-3">ት/ሎ</div>
+        <h1 class="text-sm font-extrabold text-amber-300 leading-snug">የወልቃይት ጠግዴ ሰቲት ሁመራ ዞን መንገድ ትራንስፖርትና ሎጅስቲክስ መምሪያ</h1>
+        <p class="text-xs text-blue-200 mt-1">የትራንስፖርት አገልግሎት ክትትልና ኢንስፔክሸን ቡድን</p>
+      </div>
+      <form onsubmit="handleGateLogin(event)" class="p-6 space-y-4">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-extrabold text-blue-950">🔐 ወደ አፕሊኬሽኑ መግቢያ</span>
+          <span id="gateNetStatus" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">🟢 ኦንላይን</span>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ተጠቃሚ / ባለሙያ ይምረጡ</label>
+          <select id="gateUserSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">የይለፍ ቃል (PIN)</label>
+          <input type="password" id="gatePinInput" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base tracking-widest text-center font-extrabold" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-sm shadow-lg">ወደ ዳሽቦርድ ግባ ➔</button>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-[11px] text-slate-600">
+          <p><strong>ዋና አድሚን:</strong> <code>1234</code> | <strong>ባለሙያ 1:</strong> <code>2222</code> | <strong>ባለሙያ 2:</strong> <code>3333</code></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. APP SHELL -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+    <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 text-white shadow-lg border-b-4 border-amber-400">
+      <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-amber-400 text-blue-950 flex items-center justify-center font-extrabold text-lg shrink-0 border-2 border-white">ት/ሎ</div>
+          <div>
+            <h1 class="text-sm md:text-base font-extrabold text-amber-300">የወልቃይት ጠግዴ ሰቲት ሁመራ ዞን መንገድ ትራንስፖርትና ሎጅስቲክስ መምሪያ</h1>
+            <h2 class="text-xs font-bold text-white">የትራንስፖርት አገልግሎት ክትትልና ኢንስፔክሸን ቡድን</h2>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 no-print">
+          <span id="connectionBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">🟢 ኦንላይን</span>
+          <button onclick="openCloudConfigModal()" id="syncStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-200 border border-blue-400/40">☁️ Google Sheet</button>
+          <button id="installPwaBtn" onclick="installPWA()" class="hidden px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400 text-blue-950">📲 አፑን ጫን</button>
+          <span id="activeUserChip" class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-amber-300 border border-white/20">👤 ተጠቃሚ</span>
+          <button onclick="logoutToGate()" class="px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white">🚪 ውጣ</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="bg-white border-b border-slate-300 shadow-sm sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="showView('dashboard')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-blue-900 text-white">📊 ዳሽቦርድ</button>
+          <button onclick="showView('form')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-700 text-white">📝 አዲስ ምዝገባ</button>
+          <button onclick="showView('register')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-800 border border-slate-300">📑 መዝገብ (<span id="navTotalBadge">0</span>)</button>
+          <button onclick="openApprovalsModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-950 border border-amber-300">🛡️ የፈቃድ ጥያቄዎች (<span id="pendingApprovalsBadge">0</span>)</button>
+          <button onclick="syncNow(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 border border-sky-300">🔄 አመሳስል (<span id="pendingSyncCount">0</span>)</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="exportPDF()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-200">📄 ፒዲኤፍ</button>
+          <button onclick="exportWord()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-900 border border-blue-200">📝 ወርድ</button>
+          <button onclick="exportExcelTable()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200">📊 ኤክሴል</button>
+          <button onclick="shareSummary()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-purple-50 text-purple-900 border border-purple-200">📤 ሼር</button>
+
+          <div class="relative inline-block">
+            <button onclick="toggleDropdown('sysMenu')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 border border-slate-300">⚙️ ሲስተም ▾</button>
+            <div id="sysMenu" class="hidden absolute right-0 mt-1 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 text-xs">
+              <button onclick="openChangePinModal(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-amber-50 text-amber-900 font-extrabold">🔑 ፒን ቀይር</button>
+              <button onclick="exportPDF(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-slate-100 font-semibold">📄 ፒዲኤፍ (Print/PDF)</button>
+              <button onclick="exportWord(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-slate-100 font-semibold">📝 ወርድ (.doc)</button>
+              <button onclick="exportExcelTable(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-slate-100 font-semibold">📊 ኤክሴል (.xlsx / CSV)</button>
+              <button onclick="shareSummary(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-slate-100 font-semibold">📤 ሶሻል ሚዲያ ሼር አድርግ</button>
+              <hr class="my-1.5 border-slate-200">
+              <button onclick="openApprovalsModal(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-amber-50 text-amber-900 font-extrabold">🛡️ የማስተካከል ፈቃድ ጥያቄዎች</button>
+              <button onclick="openCloudConfigModal(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-sky-50 text-sky-900 font-extrabold">☁️ Google Sheet ማገናኛ</button>
+              <button onclick="openUsersModal(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-blue-50 text-blue-900 font-extrabold">👥 አድሚን እና ተጠቃሚዎች</button>
+              <button onclick="exportJSON(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-slate-100 font-semibold">💾 ባክአፕ አውርድ (JSON)</button>
+              <label class="w-full text-left px-4 py-2 hover:bg-slate-100 font-semibold block cursor-pointer">📥 ባክአፕ ጫን <input type="file" accept=".json" onchange="importJSON(event); closeDropdowns()" class="hidden" /></label>
+              <hr class="my-1.5 border-slate-200">
+              <button onclick="toggleDarkMode(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-slate-100 font-semibold">🌓 Dark / Light</button>
+              <button onclick="lockSystem(); closeDropdowns()" class="w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 font-bold">🔒 ስክሪን ቆልፍ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1 space-y-6 print-container">
+      <section id="view-dashboard" class="space-y-6 no-print">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200"><p class="text-xs font-bold text-slate-500">ጠቅላላ</p><p id="kpiTotal" class="text-3xl font-extrabold text-blue-950 mt-1">0</p></div>
+          <div class="bg-white rounded-2xl p-5 border border-amber-200"><p class="text-xs font-bold text-amber-700">የተያዙ</p><p id="kpiHeld" class="text-3xl font-extrabold text-amber-600 mt-1">0</p></div>
+          <div class="bg-white rounded-2xl p-5 border border-emerald-200"><p class="text-xs font-bold text-emerald-700">የተመለሱ</p><p id="kpiReturned" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p></div>
+          <div class="bg-white rounded-2xl p-5 border border-sky-200"><p class="text-xs font-bold text-sky-700">ያልተላኩ</p><p id="kpiUnsynced" class="text-3xl font-extrabold text-sky-700 mt-1">0</p></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <h3 class="font-extrabold text-sm text-blue-950 mb-3">🛰️ የቅርብ ጊዜ ምዝገባ</h3>
+          <div id="recentActivityFeed" class="divide-y divide-slate-200 text-xs"></div>
+        </div>
+      </section>
+
+      <section id="view-form" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden no-print">
+        <div class="bg-blue-950 text-white px-5 py-3.5 flex items-center justify-between">
+          <h3 class="font-extrabold text-sm">📝 አዲስ ምዝገባ ፎርም</h3>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400 text-blue-950">መዝጋቢ፡ <span id="formRecorderName"></span></span>
+        </div>
+        <form id="recordForm" onsubmit="handleCreateRecord(event)" class="p-5 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="block text-xs font-bold mb-1">የሹፌሩ ሙሉ ስም *</label><input type="text" id="driverName" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">ስልክ ቁጥር *</label><input type="tel" id="driverPhone" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">የተመረመረበት ቀን *</label><input type="text" id="inspectionDate" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">ሰሌዳ ቁጥር *</label><input type="text" id="plateNumber" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+            <div>
+              <label class="block text-xs font-bold mb-1">የተያዘበት ንብረት *</label>
+              <select id="seizedItem" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                <option value="">-- ይምረጡ --</option>
+                <option value="መንጃ ፈቃድ">መንጃ ፈቃድ</option>
+                <option value="ሰሌዳ">ሰሌዳ</option>
+                <option value="የክስ ፓድ">የክስ ፓድ</option>
+              </select>
+            </div>
+            <div><label class="block text-xs font-bold mb-1">ምርመራ *</label><input type="text" id="remarks" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-200">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-300">
+              <div class="flex justify-between mb-1.5"><span class="text-xs font-extrabold">1. የሹፌሩ ፊርማ ሲያስረክብ *</span><button type="button" onclick="clearPad('sig1')" class="text-xs px-2 py-0.5 bg-red-100 text-red-700 rounded font-bold">አጥፋ</button></div>
+              <div class="bg-white border-2 border-dashed border-blue-400 rounded-lg overflow-hidden"><canvas id="sig1Canvas" class="sig-canvas"></canvas></div>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-300">
+              <div class="flex justify-between mb-1.5"><span class="text-xs font-extrabold">2. የባለሙያው ፊርማ ሲረከብ *</span><button type="button" onclick="clearPad('sig2')" class="text-xs px-2 py-0.5 bg-red-100 text-red-700 rounded font-bold">አጥፋ</button></div>
+              <div class="bg-white border-2 border-dashed border-blue-400 rounded-lg overflow-hidden"><canvas id="sig2Canvas" class="sig-canvas"></canvas></div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3">
+            <button type="button" onclick="resetForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">አጽዳ</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-extrabold">💾 መዝግብ</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="view-register" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row items-center justify-between gap-3 no-print">
+          <h3 class="font-extrabold text-sm text-blue-950">📑 የመረከቢያና ማስረከቢያ መዝገብ</h3>
+          <input type="text" id="searchInput" oninput="renderTable()" placeholder="በስም፣ በሰሌዳ ወይም በምርመራ ፈልግ..." class="w-full md:w-72 px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-blue-950 text-white">
+                <th class="border border-slate-400 px-2 py-2.5 text-center">ተ.ቁ</th>
+                <th class="border border-slate-400 px-2.5 py-2.5">የሹፌሩ ስም</th>
+                <th class="border border-slate-400 px-2.5 py-2.5">ቀን</th>
+                <th class="border border-slate-400 px-2.5 py-2.5">ሰሌዳ</th>
+                <th class="border border-slate-400 px-2.5 py-2.5">ንብረት</th>
+                <th class="border border-slate-400 px-2 py-2.5 text-center">1. ሹፌር</th>
+                <th class="border border-slate-400 px-2 py-2.5 text-center">2. ባለሙያ</th>
+                <th class="border border-slate-400 px-2 py-2.5 text-center">3. ሹፌር</th>
+                <th class="border border-slate-400 px-2 py-2.5 text-center">4. ባለሙያ</th>
+                <th class="border border-slate-400 px-2 py-2.5">የተመለሰበት</th>
+                <th class="border border-slate-400 px-2.5 py-2.5">ምርመራ</th>
+                <th class="border border-slate-400 px-2 py-2.5 text-center no-print">ድርጊት</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div id="changePinModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden border border-slate-300">
+      <div class="bg-amber-500 text-blue-950 px-5 py-3 flex justify-between items-center font-extrabold text-sm"><span>🔑 ፒን ቀይር</span><button onclick="document.getElementById('changePinModal').classList.add('hidden')">✕</button></div>
+      <form onsubmit="handleChangePin(event)" class="p-5 space-y-3 text-xs">
+        <div><label class="block font-bold mb-1">የአሁኑ PIN</label><input type="password" id="currentPinInput" required class="w-full px-3 py-2 rounded-lg border" /></div>
+        <div><label class="block font-bold mb-1">አዲስ PIN (ቢያንስ 4 አሃዝ)</label><input type="password" id="newPinInput" required minlength="4" class="w-full px-3 py-2 rounded-lg border" /></div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-blue-900 text-white font-extrabold">አስቀምጥ</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="editRecordModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden border border-slate-300">
+      <div class="bg-blue-950 text-white px-5 py-3 flex justify-between items-center font-extrabold text-sm"><span>✏️ መዝገብ አስተካክል</span><button onclick="document.getElementById('editRecordModal').classList.add('hidden')">✕</button></div>
+      <form onsubmit="handleSaveEdit(event)" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="editRecordId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block font-bold mb-1">የሹፌሩ ስም</label><input type="text" id="editDriverName" required class="w-full px-3 py-2 rounded-lg border" /></div>
+          <div><label class="block font-bold mb-1">ስልክ</label><input type="text" id="editDriverPhone" required class="w-full px-3 py-2 rounded-lg border" /></div>
+          <div><label class="block font-bold mb-1">ቀን</label><input type="text" id="editInspectionDate" required class="w-full px-3 py-2 rounded-lg border" /></div>
+          <div><label class="block font-bold mb-1">ሰሌዳ</label><input type="text" id="editPlateNumber" required class="w-full px-3 py-2 rounded-lg border" /></div>
+          <div>
+            <label class="block font-bold mb-1">ንብረት</label>
+            <select id="editSeizedItem" class="w-full px-3 py-2 rounded-lg border font-bold">
+              <option value="መንጃ ፈቃድ">መንጃ ፈቃድ</option>
+              <option value="ሰሌዳ">ሰሌዳ</option>
+              <option value="የክስ ፓድ">የክስ ፓድ</option>
+            </select>
+          </div>
+          <div><label class="block font-bold mb-1">የተመለሰበት ቀን</label><input type="text" id="editReturnedDate" class="w-full px-3 py-2 rounded-lg border" /></div>
+        </div>
+        <div><label class="block font-bold mb-1">ምርመራ</label><input type="text" id="editRemarks" required class="w-full px-3 py-2 rounded-lg border" /></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('editRecordModal').classList.add('hidden')" class="px-4 py-2 rounded-lg border font-bold">ተመለስ</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 text-white font-extrabold">💾 ለውጥ አስቀምጥ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="approvalsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden border border-slate-300">
+      <div class="bg-amber-500 text-blue-950 px-5 py-3 flex justify-between items-center font-extrabold text-sm"><span>🛡️ የማስተካከል ፈቃድ ጥያቄዎች</span><button onclick="document.getElementById('approvalsModal').classList.add('hidden')">✕</button></div>
+      <div id="approvalsList" class="p-5 space-y-3 max-h-96 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <div id="returnModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden border border-slate-300">
+      <div class="bg-emerald-800 text-white px-5 py-3 flex justify-between items-center font-extrabold text-sm"><span>✅ መመለሻ ፊርማ (3ኛ እና 4ኛ)</span><button onclick="document.getElementById('returnModal').classList.add('hidden')">✕</button></div>
+      <form onsubmit="handleReturnSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="returnRecordId" />
+        <input type="text" id="returnedDateInput" required placeholder="የተመለሰበት ቀን (ለምሳሌ፡ 15/04/2019 ዓ.ም)" class="w-full px-3 py-2 rounded-lg border text-sm" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 p-3 rounded-xl border">
+            <div class="flex justify-between mb-1"><span class="text-xs font-bold">3. ሹፌር</span><button type="button" onclick="clearPad('sig3')" class="text-xs text-red-700 font-bold">አጥፋ</button></div>
+            <canvas id="sig3Canvas" class="sig-canvas bg-white border rounded"></canvas>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border">
+            <div class="flex justify-between mb-1"><span class="text-xs font-bold">4. ባለሙያ</span><button type="button" onclick="clearPad('sig4')" class="text-xs text-red-700 font-bold">አጥፋ</button></div>
+            <canvas id="sig4Canvas" class="sig-canvas bg-white border rounded"></canvas>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="document.getElementById('returnModal').classList.add('hidden')" class="px-4 py-2 rounded-lg border text-xs font-bold">ተመለስ</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-extrabold">አረጋግጥ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="cloudModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden border">
+      <div class="bg-sky-900 text-white px-5 py-3 flex justify-between items-center font-extrabold text-sm"><span>☁️ Google Sheet ማገናኛ</span><button onclick="document.getElementById('cloudModal').classList.add('hidden')">✕</button></div>
+      <form onsubmit="saveCloudConfig(event)" class="p-5 space-y-3 text-xs">
+        <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border font-mono" />
+        <input type="password" id="officeTokenInput" placeholder="Office Token" class="w-full px-3 py-2 rounded-lg border font-mono" />
+        <input type="text" id="workspaceIdInput" value="welkait_transport_zone" required class="w-full px-3 py-2 rounded-lg border font-mono" />
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-800 text-white font-extrabold">💾 አስቀምጥ እና አመሳስል</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="usersModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden border">
+      <div class="bg-blue-950 text-white px-5 py-3 flex justify-between items-center font-extrabold text-sm"><span>👥 ተጠቃሚዎች</span><button onclick="document.getElementById('usersModal').classList.add('hidden')">✕</button></div>
+      <div class="p-5 space-y-4">
+        <form onsubmit="handleAddUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="newUserName" required placeholder="ስም" class="px-3 py-2 rounded-lg border text-xs" />
+          <input type="password" id="newUserPin" required minlength="4" placeholder="PIN" class="px-3 py-2 rounded-lg border text-xs" />
+          <select id="newUserRole" class="px-3 py-2 rounded-lg border text-xs font-bold"><option value="user">ባለሙያ</option><option value="admin">አድሚን</option></select>
+          <button type="submit" class="sm:col-span-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-extrabold">ጨምር</button>
+        </form>
+        <div id="usersListContainer" class="divide-y border rounded-xl"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lockScreen" class="hidden fixed inset-0 bg-blue-950 text-white z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-2xl p-6 max-w-sm w-full text-center space-y-3">
+      <h3 class="font-extrabold">🔒 ተቆልፏል</h3>
+      <input type="password" id="unlockPinInput" placeholder="••••" class="w-full text-center py-2 rounded-lg bg-slate-800 border" />
+      <button onclick="unlockSystem()" class="w-full py-2.5 rounded-lg bg-amber-400 text-blue-950 font-extrabold">ክፈት</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl text-xs font-bold z-50"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installPwaBtn').classList.remove('hidden');
+    });
+    async function installPWA() {
+      if (!deferredInstallPrompt) return showToast('📲 በብራውዘር ሜኑ Install App ይጫኑ።');
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+    }
+
+    const STORAGE_KEY = 'welkait_transport_records_final_v1';
+    const USERS_KEY = 'welkait_transport_users_final_v1';
+    const CLOUD_CFG_KEY = 'welkait_transport_sheet_cfg_v1';
+    const EDIT_REQ_KEY = 'welkait_transport_edit_requests_v1';
+
+    const DEFAULT_USERS = [
+      { id: 'u-admin', name: 'ዋና አድሚን', pin: '1234', role: 'admin' },
+      { id: 'u-insp1', name: 'ባለሙያ 1 (ኢንስፔክተር)', pin: '2222', role: 'user' },
+      { id: 'u-insp2', name: 'ባለሙያ 2 (ኢንስፔክተር)', pin: '3333', role: 'user' }
+    ];
+
+    function safeParseJson(key, fallback) {
+      try { const r = localStorage.getItem(key); return r ? (JSON.parse(r) ?? fallback) : fallback; } catch (_) { return fallback; }
+    }
+
+    let users = safeParseJson(USERS_KEY, DEFAULT_USERS);
+    if (!Array.isArray(users) || !users.length) users = DEFAULT_USERS.slice();
+    let records = safeParseJson(STORAGE_KEY, []);
+    if (!Array.isArray(records)) records = [];
+    let editRequests = safeParseJson(EDIT_REQ_KEY, []);
+    if (!Array.isArray(editRequests)) editRequests = [];
+    let cloudCfg = safeParseJson(CLOUD_CFG_KEY, { sheetUrl: '', officeToken: '', workspaceId: 'welkait_transport_zone' });
+    let activeUser = null;
+
+    const isAdmin = () => activeUser && activeUser.role === 'admin';
+    const saveRecords = () => { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); updateStats(); };
+    const saveUsers = () => { localStorage.setItem(USERS_KEY, JSON.stringify(users)); populateGateUsers(); };
+    const saveEditRequests = () => { localStorage.setItem(EDIT_REQ_KEY, JSON.stringify(editRequests)); updateStats(); };
+
+    function safeSigSrc(val) {
+      return typeof val === 'string' && val.startsWith('data:image/') ? val.replace(/"/g, '&quot;') : '';
+    }
+
+    function hasApprovedEdit(recordId) {
+      if (isAdmin()) return true;
+      if (!activeUser) return false;
+      return editRequests.some(req => String(req.recordId) === String(recordId) && req.requesterId === activeUser.id && req.status === 'approved');
+    }
+
+    function requestEditPermission(recordId) {
+      const rec = records.find(r => String(r.id) === String(recordId));
+      if (!rec) return;
+      const reason = prompt('ለምን ማስተካከል እንደፈለጉ በአጭሩ ይጻፉ:');
+      if (!reason || !reason.trim()) return;
+      const reqObj = {
+        id: 'req-' + Date.now(),
+        recordId: String(recordId),
+        driverName: rec.driverName,
+        plateNumber: rec.plateNumber,
+        requesterId: activeUser.id,
+        requesterName: activeUser.name,
+        reason: reason.trim(),
+        status: 'pending',
+        updatedAt: Date.now()
+      };
+      editRequests.unshift(reqObj);
+      saveEditRequests();
+      renderTable();
+      syncRequestToSheet(reqObj);
+      showToast('📨 የማስተካከል ፈቃድ ጥያቄ ተልኳል።');
+    }
+
+    async function syncRequestToSheet(reqObj) {
+      if (!cloudCfg.sheetUrl || !navigator.onLine) return;
+      fetch(cloudCfg.sheetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'request_edit',
+          token: cloudCfg.officeToken || '',
+          workspace: cloudCfg.workspaceId || 'welkait_transport_zone',
+          request: reqObj
+        })
+      }).catch(() => {});
+    }
+
+    function openApprovalsModal() {
+      const box = document.getElementById('approvalsList');
+      const list = isAdmin() ? editRequests : editRequests.filter(r => r.requesterId === activeUser.id);
+      box.innerHTML = !list.length
+        ? '<p class="text-slate-400 text-center py-6">ምንም የፈቃድ ጥያቄ የለም።</p>'
+        : list.map(req => `
+          <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p class="font-extrabold">${escapeHtml(req.requesterName)} — <span class="text-blue-900">${escapeHtml(req.driverName)} (${escapeHtml(req.plateNumber)})</span></p>
+              <p class="text-slate-600 mt-0.5">ምክንያት፡ ${escapeHtml(req.reason)}</p>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded font-bold ${req.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : req.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}">${req.status}</span>
+            </div>
+            ${isAdmin() && req.status === 'pending' ? `
+              <div class="flex gap-2">
+                <button onclick="decideEditRequest('${req.id}', 'approved')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">አጽድቅ</button>
+                <button onclick="decideEditRequest('${req.id}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold">ከልክል</button>
+              </div>` : ''}
+          </div>`).join('');
+      document.getElementById('approvalsModal').classList.remove('hidden');
+    }
+
+    function decideEditRequest(reqId, decision) {
+      if (!isAdmin()) return;
+      const req = editRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = decision;
+      req.decidedBy = activeUser.name;
+      req.updatedAt = Date.now();
+      saveEditRequests();
+      renderTable();
+      openApprovalsModal();
+      syncRequestToSheet(req);
+      showToast(decision === 'approved' ? '✅ ፈቃድ ተሰጥቷል።' : '❌ ተከልክሏል።');
+    }
+
+    function openEditModal(id) {
+      if (!hasApprovedEdit(id)) return showToast('⚠️ ለማስተካከል የአድሚን ፈቃድ ያስፈልጋል።');
+      const rec = records.find(r => String(r.id) === String(id));
+      if (!rec) return;
+      document.getElementById('editRecordId').value = rec.id;
+      document.getElementById('editDriverName').value = rec.driverName;
+      document.getElementById('editDriverPhone').value = rec.driverPhone || '';
+      document.getElementById('editInspectionDate').value = rec.inspectionDate;
+      document.getElementById('editPlateNumber').value = rec.plateNumber;
+      document.getElementById('editSeizedItem').value = rec.seizedItem;
+      document.getElementById('editReturnedDate').value = rec.returnedDate || '';
+      document.getElementById('editRemarks').value = rec.remarks;
+      document.getElementById('editRecordModal').classList.remove('hidden');
+    }
+
+    function handleSaveEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('editRecordId').value;
+      if (!hasApprovedEdit(id)) return;
+      const rec = records.find(r => String(r.id) === String(id));
+      if (!rec) return;
+      rec.driverName = document.getElementById('editDriverName').value.trim();
+      rec.driverPhone = document.getElementById('editDriverPhone').value.trim();
+      rec.inspectionDate = document.getElementById('editInspectionDate').value.trim();
+      rec.plateNumber = document.getElementById('editPlateNumber').value.trim();
+      rec.seizedItem = document.getElementById('editSeizedItem').value;
+      rec.returnedDate = document.getElementById('editReturnedDate').value.trim();
+      rec.remarks = document.getElementById('editRemarks').value.trim();
+      rec.updatedAt = Date.now();
+      rec.synced = false;
+      if (!isAdmin()) {
+        editRequests.forEach(req => { if (String(req.recordId) === String(id) && req.requesterId === activeUser.id) req.status = 'used'; });
+        saveEditRequests();
+      }
+      saveRecords(); renderTable();
+      document.getElementById('editRecordModal').classList.add('hidden');
+      syncNow(false);
+      showToast('✅ መዝገቡ ተስተካክሏል።');
+    }
+
+    function openChangePinModal() { document.getElementById('currentPinInput').value = ''; document.getElementById('newPinInput').value = ''; document.getElementById('changePinModal').classList.remove('hidden'); }
+    function handleChangePin(e) {
+      e.preventDefault();
+      const cur = document.getElementById('currentPinInput').value.trim();
+      const next = document.getElementById('newPinInput').value.trim();
+      if (!activeUser || activeUser.pin !== cur) return alert('❌ የአሁኑ PIN ትክክል አይደለም!');
+      activeUser.pin = next;
+      users = users.map(u => u.id === activeUser.id ? { ...u, pin: next } : u);
+      saveUsers();
+      document.getElementById('changePinModal').classList.add('hidden');
+      showToast('🔑 PIN ተቀይሯል!');
+    }
+
+    function exportPDF() { window.print(); }
+    function exportWord() {
+      if (!records.length) return showToast('⚠️ የሚወርድ መረጃ የለም።');
+      const rowsHtml = records.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.driverName)}</td><td>${escapeHtml(r.inspectionDate)}</td><td>${escapeHtml(r.plateNumber)}</td><td>${escapeHtml(r.seizedItem)}</td><td>${escapeHtml(r.returnedDate || 'አልተመለሰም')}</td><td>${escapeHtml(r.remarks)}</td></tr>`).join('');
+      const docHtml = `<html><head><meta charset="utf-8"></head><body><h2>የወልቃይት ጠግዴ ሰቲት ሁመራ ዞን መንገድ ትራንስፖርትና ሎጅስቲክስ መምሪያ</h2><table border="1" cellspacing="0" cellpadding="5"><tr><th>ተ.ቁ</th><th>ሹፌር</th><th>ቀን</th><th>ሰሌዳ</th><th>ንብረት</th><th>የተመለሰበት</th><th>ምርመራ</th></tr>${rowsHtml}</table></body></html>`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff', docHtml], { type: 'application/msword' }));
+      a.download = `Welkait_Transport_${new Date().toISOString().slice(0, 10)}.doc`;
+      a.click();
+      showToast('📝 በ Word (.doc) ወርዷል!');
+    }
+
+    function exportExcelTable() {
+      if (!records.length) return showToast('⚠️ የሚወርድ መረጃ የለም።');
+      const rows = [
+        ['ተ.ቁ', 'ሹፌር', 'ስልክ', 'ቀን', 'ሰሌዳ', 'ንብረት', '1. ሹፌር', '2. ባለሙያ', '3. ሹፌር', '4. ባለሙያ', 'የተመለሰበት', 'ምርመራ'],
+        ...records.map((r, i) => [i + 1, r.driverName, r.driverPhone || '', r.inspectionDate, r.plateNumber, r.seizedItem, safeSigSrc(r.sig1) ? '✓' : '-', safeSigSrc(r.sig2) ? '✓' : '-', safeSigSrc(r.sig3) ? '✓' : '-', safeSigSrc(r.sig4) ? '✓' : '-', r.returnedDate || 'አልተመለሰም', r.remarks])
+      ];
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'መዝገብ');
+        XLSX.writeFile(wb, `Welkait_Transport_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      } else {
+        const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = `Welkait_Transport_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+      }
+      showToast('📊 ኤክሴል ወርዷል!');
+    }
+
+    function shareSummary() {
+      const total = records.length;
+      const returned = records.filter(r => r.returnedDate && r.sig3 && r.sig4).length;
+      const text = `የወልቃይት ጠግዴ ሰቲት ሁመራ ዞን ትራንስፖርት ኢንስፔክሽን ማጠቃለያ፡ ጠቅላላ ${total}፣ የተመለሱ ${returned}፣ የተያዙ ${total - returned}።`;
+      if (navigator.share) navigator.share({ title: 'ትራንስፖርት ኢንስፔክሽን ሪፖርት', text }).catch(() => {});
+      else { navigator.clipboard?.writeText(text); showToast('📋 የማጠቃለያ ጽሑፍ ተቀድቷል።'); }
+    }
+
+    function populateGateUsers() {
+      const sel = document.getElementById('gateUserSelect');
+      if (!sel) return;
+      sel.innerHTML = '';
+      users.forEach(u => { const o = document.createElement('option'); o.value = u.id; o.textContent = `${u.name} — [${u.role === 'admin' ? 'አድሚን' : 'ባለሙያ'}]`; sel.appendChild(o); });
+    }
+
+    function handleGateLogin(e) {
+      e.preventDefault();
+      const user = users.find(u => u.id === document.getElementById('gateUserSelect').value);
+      if (!user || user.pin !== document.getElementById('gatePinInput').value.trim()) return alert('❌ የተሳሳተ PIN!');
+      activeUser = user;
+      document.getElementById('gatePinInput').value = '';
+      document.getElementById('authGateScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('activeUserChip').textContent = `👤 ${user.name} (${isAdmin() ? 'አድሚን' : 'ባለሙያ'})`;
+      document.getElementById('formRecorderName').textContent = user.name;
+      showView('dashboard'); updateStats(); renderTable();
+      requestAnimationFrame(() => Object.values(pads).forEach(p => p.resize(true)));
+      syncNow(false);
+    }
+
+    function logoutToGate() { activeUser = null; document.getElementById('appShell').classList.add('hidden'); document.getElementById('authGateScreen').classList.remove('hidden'); }
+    function showView(v) {
+      ['dashboard', 'form', 'register'].forEach(id => document.getElementById(`view-${id}`).classList.add('hidden'));
+      document.getElementById(`view-${v}`).classList.remove('hidden');
+      if (v === 'form') requestAnimationFrame(() => { pads.sig1?.resize(true); pads.sig2?.resize(true); });
+      if (v === 'register') renderTable();
+      if (v === 'dashboard') updateStats();
+    }
+
+    const pads = {};
+    function initSignaturePad(key, canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      const state = { canvas, ctx, drawing: false, hasSigned: false, lastX: 0, lastY: 0 };
+      const resize = (preserve = true) => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const prev = preserve && state.hasSigned ? canvas.toDataURL('image/png') : null;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+        if (prev) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height); img.src = prev; }
+      };
+      canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); const r = canvas.getBoundingClientRect(); state.drawing = true; state.hasSigned = true; state.lastX = e.clientX - r.left; state.lastY = e.clientY - r.top; ctx.beginPath(); ctx.moveTo(state.lastX, state.lastY); ctx.lineTo(state.lastX + 0.1, state.lastY + 0.1); ctx.stroke(); });
+      canvas.addEventListener('pointermove', e => { if (!state.drawing) return; e.preventDefault(); const r = canvas.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; ctx.beginPath(); ctx.moveTo(state.lastX, state.lastY); ctx.lineTo(x, y); ctx.stroke(); state.lastX = x; state.lastY = y; });
+      const end = e => { if (state.drawing) { state.drawing = false; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} } };
+      canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+      state.resize = resize;
+      state.clear = () => { const r = canvas.getBoundingClientRect(); ctx.clearRect(0, 0, r.width || canvas.width, r.height || canvas.height); state.hasSigned = false; };
+      state.toDataURL = () => (state.hasSigned ? canvas.toDataURL('image/png') : '');
+      pads[key] = state; resize(false);
+    }
+    function clearPad(k) { pads[k]?.clear(); }
+    function resetForm() { document.getElementById('recordForm').reset(); clearPad('sig1'); clearPad('sig2'); }
+
+    function handleCreateRecord(e) {
+      e.preventDefault();
+      if (!pads.sig1?.hasSigned || !pads.sig2?.hasSigned) return showToast('⚠️ 1ኛ እና 2ኛ ፊርማዎችን ያስፈርሙ!');
+      const rec = {
+        id: Date.now().toString(),
+        driverName: document.getElementById('driverName').value.trim(),
+        driverPhone: document.getElementById('driverPhone').value.trim(),
+        inspectionDate: document.getElementById('inspectionDate').value.trim(),
+        plateNumber: document.getElementById('plateNumber').value.trim(),
+        seizedItem: document.getElementById('seizedItem').value,
+        sig1: pads.sig1.toDataURL(), sig2: pads.sig2.toDataURL(), sig3: '', sig4: '',
+        returnedDate: '', remarks: document.getElementById('remarks').value.trim(),
+        createdBy: activeUser.name, updatedAt: Date.now(), synced: false
+      };
+      records.unshift(rec); saveRecords(); resetForm(); renderTable(); syncNow(false);
+      showToast('✅ ተመዝግቧል።');
+    }
+
+    function openReturnModal(id) {
+      document.getElementById('returnRecordId').value = id;
+      document.getElementById('returnedDateInput').value = '';
+      document.getElementById('returnModal').classList.remove('hidden');
+      requestAnimationFrame(() => { pads.sig3?.resize(false); pads.sig4?.resize(false); clearPad('sig3'); clearPad('sig4'); });
+    }
+
+    function handleReturnSubmit(e) {
+      e.preventDefault();
+      const rec = records.find(r => String(r.id) === String(document.getElementById('returnRecordId').value));
+      if (!rec || !pads.sig3?.hasSigned || !pads.sig4?.hasSigned) return showToast('⚠️ 3ኛ እና 4ኛ ፊርማዎችን ያስፈርሙ!');
+      rec.returnedDate = document.getElementById('returnedDateInput').value.trim();
+      rec.sig3 = pads.sig3.toDataURL(); rec.sig4 = pads.sig4.toDataURL();
+      rec.updatedAt = Date.now(); rec.synced = false;
+      saveRecords(); renderTable(); document.getElementById('returnModal').classList.add('hidden'); syncNow(false);
+    }
+
+    function updateStats() {
+      const total = records.length;
+      const ret = records.filter(r => r.returnedDate && r.sig3 && r.sig4).length;
+      const unsynced = records.filter(r => !r.synced).length;
+      const pendingReq = editRequests.filter(r => r.status === 'pending').length;
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiHeld').textContent = total - ret;
+      document.getElementById('kpiReturned').textContent = ret;
+      document.getElementById('kpiUnsynced').textContent = unsynced;
+      document.getElementById('navTotalBadge').textContent = total;
+      document.getElementById('pendingSyncCount').textContent = unsynced;
+      document.getElementById('pendingApprovalsBadge').textContent = pendingReq;
+      document.getElementById('recentActivityFeed').innerHTML = records.length
+        ? records.slice(0, 5).map(r => `<div class="py-2 flex justify-between"><span><strong>${escapeHtml(r.driverName)}</strong> (${escapeHtml(r.plateNumber)})</span><span class="text-slate-500">${escapeHtml(r.seizedItem)}</span></div>`).join('')
+        : '<p class="py-4 text-center text-slate-400">መረጃ የለም።</p>';
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const rows = records.filter(r => !q || `${r.driverName} ${r.plateNumber} ${r.remarks} ${r.seizedItem}`.toLowerCase().includes(q));
+      const tbody = document.getElementById('recordsTableBody');
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="12" class="text-center py-6 text-slate-400">ምንም መረጃ የለም።</td></tr>'; return; }
+      tbody.innerHTML = rows.map((r, i) => {
+        const s1 = safeSigSrc(r.sig1), s2 = safeSigSrc(r.sig2), s3 = safeSigSrc(r.sig3), s4 = safeSigSrc(r.sig4);
+        const canEdit = hasApprovedEdit(r.id);
+        const isPending = !isAdmin() && editRequests.some(req => String(req.recordId) === String(r.id) && req.requesterId === activeUser?.id && req.status === 'pending');
+        return `<tr>
+          <td class="border px-2 py-2 text-center font-bold">${i + 1}</td>
+          <td class="border px-2 py-2 font-bold">${escapeHtml(r.driverName)}</td>
+          <td class="border px-2 py-2">${escapeHtml(r.inspectionDate)}</td>
+          <td class="border px-2 py-2 font-bold">${escapeHtml(r.plateNumber)}</td>
+          <td class="border px-2 py-2">${escapeHtml(r.seizedItem)}</td>
+          <td class="border px-1 py-1 text-center">${s1 ? `<img src="${s1}" class="sig-img max-h-10 mx-auto" />` : '-'}</td>
+          <td class="border px-1 py-1 text-center">${s2 ? `<img src="${s2}" class="sig-img max-h-10 mx-auto" />` : '-'}</td>
+          <td class="border px-1 py-1 text-center">${s3 ? `<img src="${s3}" class="sig-img max-h-10 mx-auto" />` : `<button onclick="openReturnModal('${r.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">ፈርም</button>`}</td>
+          <td class="border px-1 py-1 text-center">${s4 ? `<img src="${s4}" class="sig-img max-h-10 mx-auto" />` : `<button onclick="openReturnModal('${r.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">ፈርም</button>`}</td>
+          <td class="border px-2 py-2">${escapeHtml(r.returnedDate || 'አልተመለሰም')}</td>
+          <td class="border px-2 py-2">${escapeHtml(r.remarks)}</td>
+          <td class="border px-2 py-2 text-center no-print space-y-1">
+            ${canEdit
+              ? `<button onclick="openEditModal('${r.id}')" class="w-full px-2 py-1 rounded bg-blue-900 text-white font-bold text-[10px]">✏️ አስተካክል</button>`
+              : isPending
+                ? `<span class="block text-[10px] font-bold text-amber-700">⏳ ፈቃድ በመጠባበቅ</span>`
+                : `<button onclick="requestEditPermission('${r.id}')" class="w-full px-2 py-1 rounded bg-amber-100 text-amber-950 font-bold text-[10px]">🛡️ ፈቃድ ጠይቅ</button>`
+            }
+            ${isAdmin() ? `<button onclick="deleteRecord('${r.id}')" class="w-full px-2 py-1 rounded bg-red-50 text-red-600 font-bold text-[10px]">🗑️ ሰርዝ</button>` : ''}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function deleteRecord(id) {
+      if (!isAdmin() || !confirm('መሰረዝ ይፈልጋሉ?')) return;
+      records = records.filter(r => String(r.id) !== String(id));
+      saveRecords(); renderTable();
+      if (cloudCfg.sheetUrl && navigator.onLine) {
+        fetch(cloudCfg.sheetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'delete', token: cloudCfg.officeToken || '', workspace: cloudCfg.workspaceId || 'welkait_transport_zone', id: String(id) }) }).catch(() => {});
+      }
+    }
+
+    function openCloudConfigModal() {
+      document.getElementById('sheetUrlInput').value = cloudCfg.sheetUrl || '';
+      document.getElementById('officeTokenInput').value = cloudCfg.officeToken || '';
+      document.getElementById('workspaceIdInput').value = cloudCfg.workspaceId || 'welkait_transport_zone';
+      document.getElementById('cloudModal').classList.remove('hidden');
+    }
+
+    function saveCloudConfig(e) {
+      e.preventDefault();
+      cloudCfg = { sheetUrl: document.getElementById('sheetUrlInput').value.trim(), officeToken: document.getElementById('officeTokenInput').value.trim(), workspaceId: document.getElementById('workspaceIdInput').value.trim() || 'welkait_transport_zone' };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+      document.getElementById('cloudModal').classList.add('hidden');
+      syncNow(true);
+    }
+
+    async function syncNow(manual = false) {
+      if (!cloudCfg.sheetUrl) { if (manual) openCloudConfigModal(); return; }
+      if (!navigator.onLine) return;
+      try {
+        for (const rec of records.filter(r => !r.synced)) {
+          const res = await fetch(cloudCfg.sheetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'upsert', token: cloudCfg.officeToken || '', workspace: cloudCfg.workspaceId || 'welkait_transport_zone', record: { ...rec, synced: true } }) });
+          if (res.ok) rec.synced = true;
+        }
+        saveRecords();
+        const getRes = await fetch(`${cloudCfg.sheetUrl}?workspace=${encodeURIComponent(cloudCfg.workspaceId || 'welkait_transport_zone')}&token=${encodeURIComponent(cloudCfg.officeToken || '')}&t=${Date.now()}`);
+        if (getRes.ok) {
+          const data = await getRes.json();
+          if (data.ok) {
+            if (Array.isArray(data.records)) {
+              const map = new Map(records.map(r => [String(r.id), r]));
+              data.records.forEach(cr => { if (cr && cr.id) map.set(String(cr.id), { ...map.get(String(cr.id)), ...cr, id: String(cr.id), synced: true }); });
+              records = Array.from(map.values()).sort((a, b) => Number(b.id) - Number(a.id));
+              saveRecords();
+            }
+            if (Array.isArray(data.requests)) {
+              editRequests = data.requests;
+              saveEditRequests();
+            }
+            renderTable();
+          }
+        }
+        if (manual) showToast('✅ ተመሳስሏል።');
+      } catch (_) { if (manual) showToast('⚠️ ማመሳሰል አልተቻለም።'); }
+    }
+
+    function openUsersModal() { if (!isAdmin()) return showToast('⚠️ ለአድሚን ብቻ!'); renderUsers(); document.getElementById('usersModal').classList.remove('hidden'); }
+    function handleAddUser(e) { e.preventDefault(); users.push({ id: 'u-' + Date.now(), name: document.getElementById('newUserName').value.trim(), pin: document.getElementById('newUserPin').value.trim(), role: document.getElementById('newUserRole').value }); saveUsers(); e.target.reset(); renderUsers(); }
+    function renderUsers() { document.getElementById('usersListContainer').innerHTML = users.map(u => `<div class="p-3 flex justify-between text-xs"><span><strong>${escapeHtml(u.name)}</strong> (${u.role})</span>${u.id !== activeUser.id ? `<button onclick="users=users.filter(x=>x.id!=='${u.id}');saveUsers();renderUsers()" class="text-red-600 font-bold">ሰርዝ</button>` : ''}</div>`).join(''); }
+
+    function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' })); a.download = 'backup.json'; a.click(); }
+    function importJSON(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const d = JSON.parse(ev.target.result); if (Array.isArray(d)) { records = d; saveRecords(); renderTable(); showToast('📥 ተጭኗል።'); } } catch { showToast('❌ የተሳሳተ ፋይል'); } }; r.readAsText(f); }
+
+    function toggleDropdown(id) { const el = document.getElementById(id); const h = el.classList.contains('hidden'); closeDropdowns(); if (h) el.classList.remove('hidden'); }
+    function closeDropdowns() { document.getElementById('sysMenu').classList.add('hidden'); }
+    document.addEventListener('click', e => { if (!e.target.closest('.relative')) closeDropdowns(); });
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+    function lockSystem() { document.getElementById('unlockPinInput').value = ''; document.getElementById('lockScreen').classList.remove('hidden'); }
+    function unlockSystem() { if (activeUser && document.getElementById('unlockPinInput').value.trim() === activeUser.pin) document.getElementById('lockScreen').classList.add('hidden'); else alert('❌ የተሳሳተ PIN!'); }
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3500); }
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    window.addEventListener('resize', () => Object.values(pads).forEach(p => p.resize(true)));
+    window.addEventListener('DOMContentLoaded', () => {
+      populateGateUsers();
+      ['sig1', 'sig2', 'sig3', 'sig4'].forEach(k => initSignaturePad(k, k + 'Canvas'));
+      updateStats();
+    });
+  </script>
+</body>
+</html>
